@@ -8,10 +8,10 @@ APP_DESCRIPTION = "Intelligent AI Chatbot with Real AI (Gemini/OpenAI) + SQLite"
 AI_PROVIDER = "gemini"
 
 # Google Gemini API Key (Get free key from: https://makersuite.google.com/app/apikey)
-GEMINI_API_KEY = ""  # ← PASTE YOUR KEY HERE
+GEMINI_API_KEY = "AQ.Ab8RN6K5gjT2U3TdAHWswMMwuzEu-dVITQgooq02Ja7sCIrK23A"  # ← PASTE YOUR KEY HERE
 
 # OpenAI API Key (Paid)
-OPENAI_API_KEY = ""  # ← PASTE YOUR KEY HERE
+OPENAI_API_KEY = "AQ.Ab8RN6K5gjT2U3TdAHWswMMwuzEu-dVITQgooq02Ja7sCIrK23A"  # ← PASTE YOUR KEY HERE
 
 # Gemini Model
 GEMINI_MODEL = "gemini-1.5-flash"

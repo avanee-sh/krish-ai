@@ -3,8 +3,13 @@ Database Initialization Module
 Creates SQLite database with tables for conversations and feedback.
 """
 
-import sqlite3
+import sys
 import os
+
+# Add parent directory to path so we can import config
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import sqlite3
 from config import DATABASE_PATH, DB_TABLE_CONVERSATIONS, DB_TABLE_FEEDBACK
 
 

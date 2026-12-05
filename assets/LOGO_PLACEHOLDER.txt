@@ -1,0 +1,5 @@
+📁 Place your logo image here as: logo.png
+
+Current logo description: AI brain icon with "KRISH-AI" text, blue/black cyberpunk theme.
+
+Replace this file with your actual logo.png image.

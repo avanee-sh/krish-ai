@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ app_name }} v{{ app_version }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Neon Header -->
+    <header class="cyber-header">
+        <div class="container">
+            <div class="logo">
+                <div class="logo-icon">🧠</div>
+                <div class="logo-text">
+                    <h1>{{ app_name }}</h1>
+                    <p>{{ app_description }}</p>
+                </div>
+            </div>
+            <div class="status-indicator">
+                <div class="status-dot"></div>
+                <span>SYSTEM ONLINE</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Chat Container -->
+    <div class="chat-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h3>💬 Conversations</h3>
+                <button class="btn-clear" id="clearHistory">Clear</button>
+            </div>
+            <ul class="conversation-list" id="conversationList">
+                <!-- Conversations will be loaded here -->
+            </ul>
+        </aside>
+
+        <!-- Chat Area -->
+        <main class="chat-area">
+            <div class="messages-container" id="messagesContainer">
+                <!-- AI Welcome Message -->
+                <div class="message ai-message">
+                    <div class="avatar">🤖</div>
+                    <div class="message-content">
+                        <p>Hello! I'm <strong>KRISH-AI</strong>, your intelligent AI assistant powered by scikit-learn and Flask. Ask me anything!</p>
+                        <span class="message-time">Just now</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Typing Indicator -->
+            <div class="typing-indicator" id="typingIndicator" style="display: none;">
+                <div class="avatar">🤖</div>
+                <div class="message-content">
+                    <div class="typing-dots">
+                        <span></span><span></span><span></span>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Input Area -->
+    <div class="input-area">
+        <div class="container">
+            <textarea id="userInput" placeholder="Type your message here..."></textarea>
+            <div class="input-controls">
+                <div class="rating-group" id="ratingGroup" style="display: none;">
+                    <span class="rating-label">Rate this response:</span>
+                    <button class="rating-btn" data-rating="5">👍</button>
+                    <button class="rating-btn" data-rating="1">👎</button>
+                </div>
+                <button class="btn-send" id="sendBtn">SEND</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Panel (Collapsible) -->
+    <div class="stats-panel" id="statsPanel">
+        <div class="stats-header" onclick="toggleStats()">
+            <h3>📊 AI Statistics</h3>
+            <span class="stats-toggle">▼</span>
+        </div>
+        <div class="stats-content" id="statsContent">
+            <p><strong>Total Conversations:</strong> <span id="statTotal">0</span></p>
+            <p><strong>Average Rating:</strong> <span id="statRating">0</span>/5</p>
+            <p><strong>Avg Confidence:</strong> <span id="statConfidence">0%</span></p>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

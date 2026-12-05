@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KRISH-AI - Test Chat</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0a0a;
+            color: #ffffff;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        header {
+            background: #141414;
+            padding: 20px;
+            border-bottom: 2px solid #00d2ff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .logo h1 {
+            color: #00d2ff;
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 2px;
+        }
+        .status {
+            color: #00ff88;
+            font-weight: bold;
+        }
+        .chat-container {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+        .sidebar {
+            width: 260px;
+            background: #141414;
+            border-right: 1px solid #333;
+            padding: 20px;
+        }
+        .sidebar h3 {
+            color: #00d2ff;
+            margin-bottom: 20px;
+        }
+        .chat-area {
+            flex: 1;
+            background: #0a0a0a;
+            display: flex;
+            flex-direction: column;
+        }
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .message {
+            max-width: 70%;
+            display: flex;
+            gap: 10px;
+            animation: fadeIn 0.3s ease;
+        }
+        .user-message {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+        .ai-message {
+            align-self: flex-start;
+        }
+        .bubble {
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .user-bubble {
+            background: #00d2ff;
+            color: #000;
+        }
+        .ai-bubble {
+            background: #1a1a1a;
+            color: #fff;
+            border-left: 3px solid #ff00ff;
+        }
+        .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+        .input-area {
+            background: #141414;
+            padding: 20px;
+            border-top: 1px solid #333;
+        }
+        .input-wrapper {
+            display: flex;
+            gap: 10px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        textarea {
+            flex: 1;
+            background: #0a0a0a;
+            color: #fff;
+            border: 2px solid #333;
+            border-radius: 12px;
+            padding: 15px;
+            font-size: 14px;
+            resize: none;
+            min-height: 50px;
+            max-height: 150px;
+            outline: none;
+            font-family: inherit;
+        }
+        textarea:focus {
+            border-color: #00d2ff;
+        }
+        button {
+            background: #00d2ff;
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            padding: 15px 30px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        button:hover {
+            background: #0099cc;
+        }
+        button:disabled {
+            background: #666;
+            cursor: not-allowed;
+        }
+        .rating {
+            margin-top: 10px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .rating-btn {
+            background: #333;
+            color: #fff;
+            padding: 5px 12px;
+            font-size: 16px;
+            width: auto;
+        }
+        .rating-btn:hover { background: #555; }
+        .typing {
+            font-style: italic;
+            color: #666;
+            font-size: 12px;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <div class="logo-icon">🧠</div>
+            <h1>KRISH-AI</h1>
+        </div>
+        <div class="status">● SYSTEM ONLINE</div>
+    </header>
+
+    <div class="chat-container">
+        <aside class="sidebar">
+            <h3>💬 Conversations</h3>
+            <div style="color:#666; font-size:12px;">No conversations yet</div>
+            <button style="width:100%; margin-top:20px; background:#333; color:#fff; border:1px solid #ff3b30; color:#ff3b30;" onclick="clearChat()">Clear History</button>
+        </aside>
+
+        <div class="chat-area">
+            <div class="messages" id="messages">
+                <div class="message ai-message">
+                    <div class="avatar">🤖</div>
+                    <div class="bubble ai-bubble">
+                        Hello! I'm <strong>KRISH-AI</strong>. Type anything below to start chatting!
+                    </div>
+                </div>
+            </div>
+            <div class="typing" id="typing" style="display:none; padding:10px 30px;">KRISH-AI is typing...</div>
+        </div>
+    </div>
+
+    <div class="input-area">
+        <div class="input-wrapper">
+            <textarea id="userInput" placeholder="Type your message here..."></textarea>
+            <button id="sendBtn" onclick="sendMessage()">SEND</button>
+        </div>
+        <div class="rating" id="rating" style="display:none; margin:0 auto; max-width:900px;">
+            <span style="color:#666; font-size:12px;">Rate this response:</span>
+            <button class="rating-btn" onclick="rateResponse(5)">👍 Good</button>
+            <button class="rating-btn" onclick="rateResponse(1)">👎 Bad</button>
+        </div>
+    </div>
+
+    <script>
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const messages = document.getElementById('messages');
+        const typing = document.getElementById('typing');
+        const rating = document.getElementById('rating');
+
+        let lastAIResponse = "";
+        let lastUserInput = "";
+
+        // Focus input on load
+        userInput.focus();
+
+        // Send on Enter
+        userInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        // Auto-resize textarea
+        userInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = this.scrollHeight + 'px';
+        });
+
+        function sendMessage() {
+            const text = userInput.value.trim();
+            if (!text) return;
+
+            addMessage(text, 'user');
+            lastUserInput = text;
+            userInput.value = '';
+            userInput.style.height = 'auto';
+            userInput.focus();
+
+            showTyping();
+            rating.style.display = 'none';
+
+            // Simulate AI response after 1 second
+            setTimeout(() => {
+                hideTyping();
+                const aiResponse = getAIResponse(text);
+                addMessage(aiResponse, 'ai');
+                lastAIResponse = aiResponse;
+                rating.style.display = 'flex';
+                scrollToBottom();
+            }, 1000);
+        }
+
+        function addMessage(text, type) {
+            const div = document.createElement('div');
+            div.className = `message ${type}-message`;
+            const time = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+
+            if (type === 'user') {
+                div.innerHTML = `
+                    <div class="bubble user-bubble">${escapeHtml(text)}</div>
+                    <div class="avatar">👤</div>
+                `;
+            } else {
+                div.innerHTML = `
+                    <div class="avatar">🤖</div>
+                    <div class="bubble ai-bubble">${escapeHtml(text)}</div>
+                `;
+            }
+            messages.appendChild(div);
+            scrollToBottom();
+        }
+
+        function showTyping() {
+            typing.style.display = 'block';
+            scrollToBottom();
+        }
+
+        function hideTyping() {
+            typing.style.display = 'none';
+        }
+
+        function scrollToBottom() {
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function getAIResponse(input) {
+            const lower = input.toLowerCase();
+            if (lower.includes('hi') || lower.includes('hello') || lower.includes('hey')) {
+                return "Hello! I'm KRISH-AI. How can I help you today?";
+            }
+            if (lower.includes('bye') || lower.includes('goodbye')) {
+                return "Goodbye! Have a great day!";
+            }
+            if (lower.includes('help')) {
+                return "I can chat with you and answer questions. Just type something!";
+            }
+            if (lower.includes('who are you') || lower.includes('your name')) {
+                return "I'm KRISH-AI, your intelligent AI assistant.";
+            }
+            if (lower.includes('technology') || lower.includes('python') || lower.includes('ai')) {
+                return "Technology is amazing! From AI to cybersecurity, there's so much to explore.";
+            }
+            return "That's interesting! Tell me more about that.";
+        }
+
+        function rateResponse(rating) {
+            alert(`Thanks for rating: ${rating}/5`);
+            rating.style.display = 'none';
+        }
+
+        function clearChat() {
+            if(confirm('Clear all messages?')) {
+                messages.innerHTML = '';
+                addMessage("History cleared. Start a new conversation!", 'ai');
+            }
+        }
+
+        scrollToBottom();
+    </script>
+</body>
+</html>

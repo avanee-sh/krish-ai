@@ -1,4 +1,4 @@
-/* KRISH-AI Enhanced - JavaScript Frontend */
+/* KRISH-AI Enhanced - JavaScript Frontend (Fixed Version) */
 
 let lastAIResponse = "";
 let lastUserInput = "";
@@ -12,38 +12,62 @@ const ratingGroup = document.getElementById("ratingGroup");
 const typingIndicator = document.getElementById("typingIndicator");
 const statsContent = document.getElementById("statsContent");
 
-// Initialize
+// Initialize when DOM is ready
 document.addEventListener("DOMContentLoaded", () => {
     loadStats();
     loadHistory();
 
-    // Send on Enter (not Shift+Enter)
-    userInput.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" && !e.shiftKey) {
-            e.preventDefault();
-            sendMessage();
-        }
-    });
+    // Focus input immediately
+    if (userInput) {
+        userInput.focus();
+    }
 
-    // Auto-resize textarea
-    userInput.addEventListener("input", function () {
-        this.style.height = "auto";
-        this.style.height = this.scrollHeight + "px";
+    // Send on Enter (not Shift+Enter)
+    if (userInput) {
+        userInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        // Auto-resize textarea
+        userInput.addEventListener("input", function () {
+            this.style.height = "auto";
+            this.style.height = this.scrollHeight + "px";
+        });
+    }
+
+    // Send button click
+    if (sendBtn) {
+        sendBtn.addEventListener("click", sendMessage);
+    }
+
+    // Rating buttons
+    document.querySelectorAll(".rating-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            const rating = btn.getAttribute("data-rating");
+            rateResponse(parseInt(rating));
+        });
     });
 });
 
 // Send message
 async function sendMessage() {
+    if (!userInput) return;
     const text = userInput.value.trim();
     if (!text) return;
 
-    // Add user message
+    // Add user message immediately
     addMessage(text, "user");
+    lastUserInput = text;
     userInput.value = "";
     userInput.style.height = "auto";
+    userInput.focus(); // Keep focus on input
 
     // Show typing indicator
     showTyping();
+    ratingGroup.style.display = "none";
 
     try {
         const response = await fetch("/api/chat", {
@@ -62,7 +86,6 @@ async function sendMessage() {
 
         // Store for rating
         lastAIResponse = data.response;
-        lastUserInput = text;
         lastCategory = data.category;
 
         // Show rating
@@ -73,13 +96,15 @@ async function sendMessage() {
 
     } catch (error) {
         hideTyping();
-        addMessage("Sorry, I'm having trouble connecting. Please try again.", "ai");
+        addMessage("Sorry, I'm having trouble connecting. Please make sure the server is running.", "ai");
         console.error("Error:", error);
     }
 }
 
 // Add message to chat
 function addMessage(text, type, category = "", confidence = 0) {
+    if (!messagesContainer) return;
+
     const div = document.createElement("div");
     div.className = `message ${type}-message`;
 
@@ -114,29 +139,29 @@ function addMessage(text, type, category = "", confidence = 0) {
 
 // Show typing indicator
 function showTyping() {
-    typingIndicator.style.display = "flex";
+    if (typingIndicator) typingIndicator.style.display = "flex";
     scrollToBottom();
 }
 
 // Hide typing indicator
 function hideTyping() {
-    typingIndicator.style.display = "none";
+    if (typingIndicator) typingIndicator.style.display = "none";
 }
 
 // Scroll to bottom
 function scrollToBottom() {
-    setTimeout(() => {
-        messagesContainer.scrollTop = messagesContainer.scrollHeight;
-    }, 100);
+    if (messagesContainer) {
+        setTimeout(() => {
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }, 100);
+    }
 }
 
 // Add to conversation list
 function addToConversationList(text, type) {
+    if (!conversationList) return;
     const li = document.createElement("li");
     li.textContent = type === "user" ? text : text.substring(0, 40) + "...";
-    li.onclick = () => {
-        // Could load specific conversation
-    };
     conversationList.prepend(li);
 }
 
@@ -170,12 +195,14 @@ async function loadStats() {
 function toggleStats() {
     const content = document.getElementById("statsContent");
     const toggle = document.querySelector(".stats-toggle");
-    if (content.style.display === "none") {
-        content.style.display = "block";
-        toggle.textContent = "▲";
-    } else {
-        content.style.display = "none";
-        toggle.textContent = "▼";
+    if (content && toggle) {
+        if (content.style.display === "none") {
+            content.style.display = "block";
+            toggle.textContent = "▲";
+        } else {
+            content.style.display = "none";
+            toggle.textContent = "▼";
+        }
     }
 }
 
@@ -192,7 +219,7 @@ async function rateResponse(rating) {
                 category: lastCategory,
             }),
         });
-        ratingGroup.style.display = "none";
+        if (ratingGroup) ratingGroup.style.display = "none";
         loadStats();
     } catch (e) {
         console.error("Failed to save feedback:", e);
@@ -204,8 +231,8 @@ async function clearHistory() {
     if (!confirm("Clear all conversation history?")) return;
     try {
         await fetch("/api/clear", { method: "POST" });
-        messagesContainer.innerHTML = "";
-        conversationList.innerHTML = "";
+        if (messagesContainer) messagesContainer.innerHTML = "";
+        if (conversationList) conversationList.innerHTML = "";
         loadStats();
     } catch (e) {
         console.error("Failed to clear history:", e);
@@ -218,14 +245,3 @@ function escapeHtml(text) {
     div.textContent = text;
     return div.innerHTML;
 }
-
-// Rating button events
-document.querySelectorAll(".rating-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-        const rating = btn.getAttribute("data-rating");
-        rateResponse(parseInt(rating));
-    });
-});
-
-// Send button
-sendBtn.addEventListener("click", sendMessage);

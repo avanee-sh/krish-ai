@@ -1,8 +1,9 @@
-/* KRISH-AI Enhanced - JavaScript Frontend (Fixed Version) */
+/* KRISH-AI Enhanced - JavaScript Frontend (Real AI Version) */
 
 let lastAIResponse = "";
 let lastUserInput = "";
 let lastCategory = "";
+let aiProvider = "rule-based";
 
 const messagesContainer = document.getElementById("messagesContainer");
 const userInput = document.getElementById("userInput");
@@ -11,9 +12,13 @@ const conversationList = document.getElementById("conversationList");
 const ratingGroup = document.getElementById("ratingGroup");
 const typingIndicator = document.getElementById("typingIndicator");
 const statsContent = document.getElementById("statsContent");
+const providerBadge = document.getElementById("providerBadge");
+const providerName = document.getElementById("providerName");
+const welcomeProvider = document.getElementById("welcomeProvider");
 
 // Initialize when DOM is ready
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
+    await loadProviderInfo();
     loadStats();
     loadHistory();
 
@@ -52,6 +57,52 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 });
 
+// Load AI provider info
+async function loadProviderInfo() {
+    try {
+        const response = await fetch("/api/provider");
+        const data = await response.json();
+        aiProvider = data.provider;
+
+        const providerNames = {
+            "gemini": "Google Gemini (Real AI)",
+            "openai": "OpenAI GPT (Real AI)",
+            "rule-based": "Rule-Based (Fallback)",
+            "error": "Error (Check API Key)",
+        };
+
+        const providerColors = {
+            "gemini": "#4285f4",
+            "openai": "#10a37f",
+            "rule-based": "#ff6b00",
+            "error": "#ff3b30",
+        };
+
+        if (providerName) {
+            providerName.textContent = providerNames[data.provider] || data.provider;
+            providerName.style.color = providerColors[data.provider] || "#ffffff";
+        }
+
+        if (providerBadge) {
+            providerBadge.style.background = `rgba(${providerColors[data.provider] ? hexToRgb(providerColors[data.provider]) : '255,255,255'}, 0.1)`;
+            providerBadge.style.border = `1px solid ${providerColors[data.provider] || "#ffffff"}`;
+            providerBadge.style.color = providerColors[data.provider] || "#ffffff";
+            providerBadge.style.display = "inline-block";
+        }
+
+        if (welcomeProvider) {
+            welcomeProvider.textContent = providerNames[data.provider] || data.provider;
+        }
+    } catch (e) {
+        console.error("Failed to load provider info:", e);
+    }
+}
+
+function hexToRgb(hex) {
+    const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+    return result ? `${parseInt(result[1], 16)}, ${parseInt(result[2], 16)}, ${parseInt(result[3], 16)}` : '255, 255, 255';
+}
+
 // Send message
 async function sendMessage() {
     if (!userInput) return;
@@ -81,8 +132,8 @@ async function sendMessage() {
         // Hide typing
         hideTyping();
 
-        // Add AI response
-        addMessage(data.response, "ai", data.category, data.confidence);
+        // Add AI response with provider badge
+        addMessage(data.response, "ai", data.category, data.confidence, data.provider);
 
         // Store for rating
         lastAIResponse = data.response;
@@ -102,7 +153,7 @@ async function sendMessage() {
 }
 
 // Add message to chat
-function addMessage(text, type, category = "", confidence = 0) {
+function addMessage(text, type, category = "", confidence = 0, provider = "") {
     if (!messagesContainer) return;
 
     const div = document.createElement("div");
@@ -121,10 +172,13 @@ function addMessage(text, type, category = "", confidence = 0) {
         const confidenceBadge = confidence > 0
             ? `<span style="font-size:10px; color:#666; margin-left:8px;">Confidence: ${(confidence * 100).toFixed(0)}%</span>`
             : "";
+        const providerBadgeHtml = provider
+            ? `<span style="font-size:9px; color:#666; margin-left:8px; background:rgba(255,255,255,0.1); padding:2px 6px; border-radius:4px; border:1px solid rgba(255,255,255,0.2);">${provider}</span>`
+            : "";
         div.innerHTML = `
             <div class="avatar">🤖</div>
             <div class="message-content">
-                <p>${escapeHtml(text)}${confidenceBadge}</p>
+                <p>${escapeHtml(text)}${confidenceBadge}${providerBadgeHtml}</p>
                 <span class="message-time">${time}</span>
             </div>
         `;
@@ -186,6 +240,7 @@ async function loadStats() {
         document.getElementById("statTotal").textContent = data.total_conversations || 0;
         document.getElementById("statRating").textContent = data.average_rating || 0;
         document.getElementById("statConfidence").textContent = (data.average_confidence || 0) + "%";
+        document.getElementById("statProvider").textContent = data.provider || "rule-based";
     } catch (e) {
         console.error("Failed to load stats:", e);
     }

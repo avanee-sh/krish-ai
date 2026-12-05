@@ -1,19 +1,36 @@
 # KRISH-AI Enhanced Configuration
 APP_NAME = "KRISH-AI Enhanced"
 APP_VERSION = "2.0.0"
-APP_DESCRIPTION = "Intelligent AI Chatbot with SQLite Database & Web Interface"
+APP_DESCRIPTION = "Intelligent AI Chatbot with Real AI (Gemini/OpenAI) + SQLite"
 
-# Database Settings
+# ── AI Provider Settings ──
+# Options: "gemini", "openai", "rule-based"
+AI_PROVIDER = "gemini"
+
+# Google Gemini API Key (Get free key from: https://makersuite.google.com/app/apikey)
+GEMINI_API_KEY = ""  # ← PASTE YOUR KEY HERE
+
+# OpenAI API Key (Paid)
+OPENAI_API_KEY = ""  # ← PASTE YOUR KEY HERE
+
+# Gemini Model
+GEMINI_MODEL = "gemini-1.5-flash"
+
+# OpenAI Model
+OPENAI_MODEL = "gpt-3.5-turbo"
+
+# ── Database Settings ──
 DATABASE_PATH = "database/krish_ai.db"
 DB_TABLE_CONVERSATIONS = "conversations"
 DB_TABLE_FEEDBACK = "feedback"
 
-# AI Settings
+# ── AI Settings ──
 AI_NAME = "KRISH-AI"
-MAX_RESPONSE_LENGTH = 500
+MAX_RESPONSE_LENGTH = 1000
 LEARNING_ENABLED = True
+FALLBACK_TO_RULE_BASED = True  # Use rule-based if AI API fails
 
-# Colors (Dark Cyberpunk Theme)
+# ── Colors ──
 COLORS = {
     "bg_dark": "#0a0a0a",
     "bg_panel": "#141414",
@@ -30,7 +47,7 @@ COLORS = {
     "danger": "#ff3b30",
 }
 
-# Response Categories
+# ── Response Categories ──
 RESPONSE_CATEGORIES = [
     "greeting",
     "farewell",

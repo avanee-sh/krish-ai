@@ -1,6 +1,6 @@
 """
 Flask Web Application for KRISH-AI Enhanced
-Web-based AI chat interface with SQLite database backend.
+Web-based AI chat interface with SQLite database + REAL AI (Gemini/OpenAI).
 """
 
 import os
@@ -9,7 +9,7 @@ from flask import Flask, render_template, request, jsonify, send_from_directory
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from config import APP_NAME, APP_VERSION, APP_DESCRIPTION, COLORS
+from config import APP_NAME, APP_VERSION, APP_DESCRIPTION, COLORS, AI_PROVIDER, GEMINI_API_KEY, OPENAI_API_KEY
 from modules.ai_brain import AIBrain
 from modules.database import Database
 from modules.learning_engine import LearningEngine
@@ -29,7 +29,8 @@ def index():
                            app_name=APP_NAME,
                            app_version=APP_VERSION,
                            app_description=APP_DESCRIPTION,
-                           colors=COLORS)
+                           colors=COLORS,
+                           ai_provider=brain.get_provider_info())
 
 
 @app.route("/api/chat", methods=["POST"])
@@ -41,7 +42,7 @@ def chat():
     if not user_input:
         return jsonify({"error": "No message provided"}), 400
 
-    # Get AI response
+    # Get AI response (REAL AI via Gemini/OpenAI with rule-based fallback)
     result = brain.generate_response(user_input)
 
     # Save to database
@@ -80,7 +81,9 @@ def history():
 @app.route("/api/stats", methods=["GET"])
 def stats():
     """Get AI statistics from database."""
-    return jsonify(database.get_stats())
+    db_stats = database.get_stats()
+    provider_info = brain.get_provider_info()
+    return jsonify({**db_stats, **provider_info})
 
 
 @app.route("/api/search", methods=["GET"])
@@ -101,6 +104,12 @@ def clear():
     return jsonify({"status": "cleared"})
 
 
+@app.route("/api/provider", methods=["GET"])
+def provider():
+    """Get AI provider configuration."""
+    return jsonify(brain.get_provider_info())
+
+
 @app.route("/assets/<path:filename>")
 def assets(filename):
     """Serve static assets."""
@@ -112,5 +121,10 @@ if __name__ == "__main__":
     init_database()
     print(f"🚀 {APP_NAME} v{APP_VERSION} starting...")
     print(f"📊 Database: {os.path.abspath('database/krish_ai.db')}")
+    print(f"🧠 AI Provider: {AI_PROVIDER}")
+    if AI_PROVIDER == "gemini":
+        print(f"🔑 Gemini API: {'✅ Configured' if GEMINI_API_KEY and GEMINI_API_KEY != '' else '❌ Not configured'}")
+    elif AI_PROVIDER == "openai":
+        print(f"🔑 OpenAI API: {'✅ Configured' if OPENAI_API_KEY and OPENAI_API_KEY != '' else '❌ Not configured'}")
     print(f"🌐 Web interface: http://localhost:5000")
     app.run(debug=True, host="0.0.0.0", port=5000)

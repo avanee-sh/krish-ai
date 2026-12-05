@@ -22,6 +22,9 @@
                 <div class="status-dot"></div>
                 <span>SYSTEM ONLINE</span>
             </div>
+            <div class="ai-provider-badge" id="providerBadge">
+                <span id="providerName">Loading AI...</span>
+            </div>
         </div>
     </header>
 
@@ -45,7 +48,7 @@
                 <div class="message ai-message">
                     <div class="avatar">🤖</div>
                     <div class="message-content">
-                        <p>Hello! I'm <strong>KRISH-AI</strong>, your intelligent AI assistant powered by scikit-learn and Flask. Ask me anything!</p>
+                        <p>Hello! I'm <strong>KRISH-AI</strong>, powered by <span id="welcomeProvider">real AI</span>. Ask me anything!</p>
                         <span class="message-time">Just now</span>
                     </div>
                 </div>
@@ -66,7 +69,7 @@
     <!-- Input Area -->
     <div class="input-area">
         <div class="container">
-            <textarea id="userInput" placeholder="Type your message here..."></textarea>
+            <textarea id="userInput" placeholder="Type your message here... (KRISH-AI can now think! 🧠)"></textarea>
             <div class="input-controls">
                 <div class="rating-group" id="ratingGroup" style="display: none;">
                     <span class="rating-label">Rate this response:</span>
@@ -78,7 +81,7 @@
         </div>
     </div>
 
-    <!-- Stats Panel (Collapsible) -->
+    <!-- Stats Panel -->
     <div class="stats-panel" id="statsPanel">
         <div class="stats-header" onclick="toggleStats()">
             <h3>📊 AI Statistics</h3>
@@ -88,6 +91,7 @@
             <p><strong>Total Conversations:</strong> <span id="statTotal">0</span></p>
             <p><strong>Average Rating:</strong> <span id="statRating">0</span>/5</p>
             <p><strong>Avg Confidence:</strong> <span id="statConfidence">0%</span></p>
+            <p><strong>AI Provider:</strong> <span id="statProvider">Loading...</span></p>
         </div>
     </div>
 
